@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz de Informática</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Contenedor general de la app. Cada pantalla es una <section> -->
+  <main id="app">
+
+    <!-- 1. Inicio -->
+    <section id="pantalla-inicio" class="pantalla activa fondo-rayas" data-pantalla="inicio">
+      <header class="inicio-barra">
+        <p class="inicio-superior">Quiz de Informática</p>
+      </header>
+      <div class="inicio-centro">
+        <h1 class="titulo-gigante">¿Cuánto sabes de informática básica?</h1>
+      </div>
+      <footer class="inicio-pie">
+        <!-- Aquí solo van Fácil y Difícil. Imposible NUNCA aparece en Inicio -->
+        <div class="botones-inicio">
+          <button type="button" class="btn btn-facil" data-modo="facil">Fácil</button>
+          <button type="button" class="btn btn-dificil" data-modo="dificil">Difícil</button>
+        </div>
+        <p class="inicio-tiempo"><span class="tiempo-numero">5</span> Minutos</p>
+      </footer>
+    </section>
+
+    <!-- 2. Pregunta -->
+    <section id="pantalla-pregunta" class="pantalla fondo-blanco" data-pantalla="pregunta">
+      <div class="fuego-morado" aria-hidden="true"></div>
+      <header class="pregunta-barra">
+        <!-- Temporizador: disco que se vacía y cambia de color -->
+        <div id="temporizador" class="temporizador" aria-label="Tiempo restante">
+          <span id="temporizador-numero">--</span>
+        </div>
+        <p id="pregunta-contador" class="pregunta-contador">Pregunta 1 de 5</p>
+      </header>
+      <div class="pregunta-cuerpo">
+        <div class="pregunta-panel">
+          <h2 id="pregunta-texto" class="pregunta-texto" aria-live="polite"></h2>
+          <div id="pregunta-imagen" class="pregunta-imagen"></div>
+        </div>
+        <div id="opciones" class="opciones"></div>
+      </div>
+      <!-- X gigante o reloj gigante después de responder -->
+      <div id="feedback" class="feedback" hidden></div>
+    </section>
+
+    <!-- 3. Resultado final -->
+    <section id="pantalla-resultado" class="pantalla fondo-rayas" data-pantalla="resultado">
+      <div class="fuego-morado" aria-hidden="true"></div>
+      <div id="resultado-caja" class="resultado-caja">
+        <p class="resultado-etiqueta">SCORE</p>
+        <p id="resultado-score" class="resultado-score"></p>
+        <p id="resultado-mensaje" class="resultado-mensaje" aria-live="polite"></p>
+        <!-- Webcam en vivo, opcional. Si falla, se oculta sola -->
+        <div id="camara" class="camara">
+          <!-- Corona dorada: solo en score perfecto -->
+          <div id="corona" class="corona" hidden>
+            <svg viewBox="0 0 110 80" aria-hidden="true">
+              <polygon points="8,72 8,24 32,45 55,10 78,45 102,24 102,72" fill="#FACC15" stroke="#111111" stroke-width="6" stroke-linejoin="miter"/>
+            </svg>
+          </div>
+          <div class="camara-marco">
+            <video id="camara-video" class="camara-video" autoplay muted playsinline hidden></video>
+            <button type="button" id="btn-camara" class="btn btn-camara">Activar cámara</button>
+          </div>
+        </div>
+      </div>
+      <!-- Brillos dorados y confetti: solo con score perfecto (se crean desde JS) -->
+      <div id="brillos" class="brillos" aria-hidden="true"></div>
+      <div id="confetti" class="confetti" aria-hidden="true"></div>
+      <div class="botones-resultado">
+        <button type="button" id="btn-cambiar-modo" class="btn">Volver</button>
+        <button type="button" id="btn-otra-vez" class="btn">Jugar de nuevo</button>
+        <!-- Solo se muestra con 7 de 7 en Difícil (lógica en app.js) -->
+        <button type="button" id="btn-imposible" class="btn btn-imposible" hidden>Modo Imposible</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Capa de transición entre pantallas -->
+  <div id="transicion" aria-hidden="true"></div>
+
+  <!-- Scripts: primero el banco de preguntas, luego la lógica -->
+  <script src="js/questions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

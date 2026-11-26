@@ -1,0 +1,980 @@
+/* ===== Tokens de diseño (Paleta base + sistema de bordes y tipografía) =====
+   Regla principal: un único sistema de bordes (grueso, negro, esquinas rectas, sombra dura)
+   y color semántico por modo en preguntas (Fácil verde, Difícil rojo, Imposible morado). */
+:root {
+  /* 1. Paleta base (6 colores núcleo + tintes derivados) */
+  --negro: #111111;
+  --texto: #111111;
+  --blanco: #FFFFFF;
+  --superficie: #F4F4F5;
+  --amarillo-fondo: #FFC700;
+  --naranja-dificil: #FF6B00;
+
+  /* Modos y estados (conserva los nombres que usa js/app.js) */
+  --verde-facil: #22C55E;
+  --verde-score: #16A34A;
+  --verde-oscuro: #15803D;
+  --verde-claro: #DCFCE7;
+
+  --rojo-dificil: #EF4444;
+  --rojo-vivo: #F43F5E;
+  --rojo-score: #DC2626;
+  --rojo-claro: #FEE2E2;
+
+  --morado-imposible: #7C3AED;
+  --morado-oscuro: #6D28D9;
+  --morado-mockup: #D946EF;
+  --morado-claro: #EDE9FE;
+
+  --amarillo-dificil: #FACC15;
+  --dorado-claro: #FDE047;
+  --dorado-corona: #FACC15;
+  --lila-cam: #A5A5F5;
+
+  /* 2. Sistema único de bordes y sombras duras */
+  --borde-grosor: clamp(4px, 0.55vmin, 7px);
+  --borde: var(--borde-grosor) solid var(--negro);
+  --sombra-offset: clamp(6px, 0.85vmin, 11px);
+  --sombra: var(--sombra-offset) var(--sombra-offset) 0 var(--negro);
+  --sombra-activa: calc(var(--sombra-offset) * 0.45) calc(var(--sombra-offset) * 0.45) 0 var(--negro);
+
+  /* 3. Tipografía 100% del sistema (sin CDN ni Google Fonts) */
+  --fuente-display: "Arial Black", "Segoe UI Black", "Trebuchet MS", Arial, sans-serif;
+  --fuente-ui: "Trebuchet MS", "Segoe UI", Arial, Helvetica, sans-serif;
+}
+
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--fuente-ui);
+  color: var(--texto);
+  background: var(--amarillo-fondo);
+  overflow: hidden; /* pensado para pantalla completa en TV 1920x1080 */
+}
+
+[hidden] { display: none !important; }
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ===== Pantallas: solo una visible a la vez ===== */
+.pantalla {
+  display: none;
+  position: absolute;
+  inset: 0;
+  padding: 3vh 4vw;
+}
+
+.pantalla.activa {
+  display: flex;
+  flex-direction: column;
+}
+
+.fondo-blanco { background: var(--blanco); }
+
+/* ===== Fondo de rayas diagonales (color + blanco) =====
+   Ángulo 70°, periodo horizontal exacto 160px / sin(70°) = 170.3px. */
+.fondo-rayas {
+  background-color: var(--fondo-base, var(--amarillo-fondo));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fondo-rayas::before {
+  content: "";
+  position: absolute;
+  inset: -200px;
+  z-index: -2;
+  background-image: repeating-linear-gradient(
+    70deg,
+    var(--fondo-base, var(--amarillo-fondo)) 0 80px,
+    var(--blanco) 80px 160px
+  );
+  animation: mover-rayas 6s linear infinite;
+}
+
+@keyframes mover-rayas {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-170.3px); }
+}
+
+/* ===== Botones generales (sistema único: borde grueso negro, esquinas rectas, sombra dura) ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 1.8vh 2.8vw;
+  font-family: var(--fuente-display);
+  font-size: clamp(22px, 2.5vw, 48px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--texto);
+  background: var(--superficie);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+.btn:hover { filter: brightness(1.04); transform: translate(-2px, -2px); }
+.btn:active {
+  transform: translate(calc(var(--sombra-offset) * 0.55), calc(var(--sombra-offset) * 0.55));
+  box-shadow: var(--sombra-activa);
+}
+.btn:focus-visible,
+.opcion:focus-visible {
+  outline: 4px solid var(--amarillo-fondo);
+  outline-offset: 4px;
+}
+
+.btn-facil {
+  background: var(--verde-facil);
+  color: var(--negro);
+}
+
+.btn-dificil {
+  background: var(--rojo-dificil);
+  color: var(--negro);
+}
+
+.btn-imposible {
+  background: var(--morado-mockup);
+  color: var(--negro);
+}
+
+/* ===== 1. Inicio ===== */
+.inicio-barra {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.inicio-superior {
+  margin: 0;
+  padding: 1vh 1.8vw;
+  font-family: var(--fuente-display);
+  font-size: clamp(20px, 2vw, 38px);
+  font-weight: 900;
+  color: var(--negro);
+  background: var(--blanco);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+}
+
+.inicio-centro {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2vh 2vw;
+}
+
+.titulo-gigante {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--fuente-display);
+  font-size: clamp(46px, 7vw, 136px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: 0.015em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--naranja-dificil);
+  -webkit-text-stroke: clamp(2px, 0.25vw, 5px) var(--negro);
+  paint-order: stroke fill;
+  text-shadow: 0.65vh 0.65vh 0 var(--negro);
+  transform: rotate(-2deg);
+  animation: levitar-titulo 4.2s ease-in-out infinite;
+}
+
+@keyframes levitar-titulo {
+  0%, 100% { transform: rotate(-2deg) translateY(0) scale(1); }
+  50%      { transform: rotate(-2deg) translateY(-1.2vh) scale(1.025); }
+}
+
+.inicio-pie {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 2vw;
+}
+
+.botones-inicio {
+  grid-column: 2;
+  display: flex;
+  justify-content: center;
+  gap: 2.6vw;
+}
+
+.botones-inicio .btn {
+  min-width: clamp(200px, 22vw, 400px);
+  height: clamp(72px, 11.5vh, 130px);
+}
+
+.inicio-tiempo {
+  grid-column: 3;
+  justify-self: end;
+  margin: 0;
+  padding: 1vh 1.8vw;
+  font-family: var(--fuente-display);
+  font-size: clamp(20px, 2.2vw, 42px);
+  font-weight: 900;
+  color: var(--negro);
+  background: var(--blanco);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+  white-space: nowrap;
+}
+
+.tiempo-numero {
+  color: var(--naranja-dificil);
+}
+
+/* ===== 2. Pregunta ===== */
+#pantalla-pregunta {
+  --color-modo: var(--verde-facil);
+  --fondo-modo: var(--verde-claro);
+  --badge-modo: var(--verde-oscuro);
+  --rayas-pregunta: #EAFAEF;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#pantalla-pregunta.fondo-blanco::before {
+  content: "";
+  position: absolute;
+  inset: -200px;
+  z-index: -2;
+  background-image: repeating-linear-gradient(
+    70deg,
+    var(--rayas-pregunta) 0 80px,
+    var(--blanco) 80px 160px
+  );
+  animation: mover-rayas 8s linear infinite;
+}
+
+#pantalla-pregunta[data-modo="facil"] {
+  --color-modo: var(--verde-facil);
+  --fondo-modo: var(--verde-claro);
+  --badge-modo: var(--verde-oscuro);
+  --rayas-pregunta: #EAFAEF;
+}
+
+#pantalla-pregunta[data-modo="dificil"] {
+  --color-modo: var(--rojo-dificil);
+  --fondo-modo: var(--rojo-claro);
+  --badge-modo: var(--rojo-score);
+  --rayas-pregunta: #FFF0F0;
+}
+
+#pantalla-pregunta[data-modo="imposible"] {
+  --color-modo: var(--morado-imposible);
+  --fondo-modo: var(--morado-claro);
+  --badge-modo: var(--morado-oscuro);
+  --rayas-pregunta: #F3EEFF;
+}
+
+.pregunta-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+  margin-bottom: 2.5vh;
+}
+
+/* Temporizador: disco que se vacía (--progreso) y cambia de color (--color-timer) */
+.temporizador {
+  --progreso: 100;
+  --color-timer: var(--verde-facil);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(82px, 12.5vh, 140px);
+  height: clamp(82px, 12.5vh, 140px);
+  background: conic-gradient(var(--color-timer) calc(var(--progreso) * 1%), #E5E7EB 0);
+  border: var(--borde);
+  border-radius: 50%;
+  box-shadow: var(--sombra);
+  flex-shrink: 0;
+}
+
+.temporizador span {
+  font-family: var(--fuente-display);
+  font-size: clamp(28px, 4.4vh, 52px);
+  font-weight: 900;
+  color: var(--negro);
+  -webkit-text-stroke: clamp(3px, 0.4vh, 6px) var(--blanco);
+  paint-order: stroke fill;
+}
+
+.pregunta-contador {
+  margin: 0;
+  padding: 1.1vh 2.2vw;
+  font-family: var(--fuente-display);
+  font-size: clamp(20px, 2.2vw, 42px);
+  font-weight: 900;
+  color: var(--blanco);
+  background: var(--badge-modo);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+}
+
+/* Cuerpo: sin imagen = pregunta arriba, opciones 2x2 abajo.
+   Con imagen = panel a la izquierda, opciones apiladas a la derecha. */
+.pregunta-cuerpo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4vh;
+}
+
+.pregunta-panel {
+  flex: 0 0 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2vh;
+  padding: 2.6vh 3vw;
+  background: var(--fondo-modo);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+  min-height: 0;
+}
+
+.pregunta-texto {
+  margin: 0;
+  max-width: 34ch;
+  font-family: var(--fuente-display);
+  font-size: clamp(26px, 3.1vw, 58px);
+  font-weight: 900;
+  line-height: 1.16;
+  text-align: center;
+  color: var(--negro);
+}
+
+.pregunta-imagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+}
+
+.pregunta-imagen:empty { display: none; }
+
+.pregunta-imagen img {
+  max-width: 92%;
+  max-height: 44vh;
+  padding: 1.2vmin;
+  object-fit: contain;
+  background: var(--blanco);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+}
+
+/* Placeholder cuando falta la imagen: muestra el nombre exacto del archivo */
+.imagen-falta {
+  padding: 2.4vh 2.4vw;
+  font-family: var(--fuente-display);
+  font-size: clamp(20px, 2vw, 38px);
+  font-weight: 900;
+  text-align: center;
+  color: var(--negro);
+  background: var(--blanco);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+  outline: 3px dashed var(--negro);
+  outline-offset: -12px;
+  word-break: break-word;
+}
+
+.opciones {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2.2vh 2.2vw;
+  counter-reset: opcion;
+}
+
+.opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 1.2vh 2vw 1.2vh calc(clamp(54px, 4.4vw, 84px) + 2vw);
+  font-family: var(--fuente-ui);
+  font-size: clamp(20px, 2.05vw, 38px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--negro);
+  background: var(--blanco);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+  counter-increment: opcion;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+}
+
+.opcion::before {
+  content: counter(opcion);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(54px, 4.4vw, 84px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fuente-display);
+  font-size: clamp(22px, 2.3vw, 44px);
+  font-weight: 900;
+  color: var(--blanco);
+  background: var(--badge-modo);
+  border-right: var(--borde);
+}
+
+.opcion:hover:not(:disabled) {
+  background: var(--fondo-modo);
+  transform: translate(-2px, -2px);
+}
+
+.opcion:active:not(:disabled) {
+  transform: translate(calc(var(--sombra-offset) * 0.5), calc(var(--sombra-offset) * 0.5));
+  box-shadow: var(--sombra-activa);
+}
+
+.opcion:disabled { cursor: default; }
+
+/* La respuesta correcta SIEMPRE se marca en verde sólido */
+#opciones .opcion.correcta {
+  background: var(--verde-score);
+  color: var(--blanco);
+  border-color: var(--negro);
+  box-shadow: var(--sombra);
+}
+
+#opciones .opcion.correcta::before {
+  background: var(--verde-oscuro);
+  color: var(--blanco);
+}
+
+/* Con imagen: panel a la izquierda, opciones en una columna a la derecha */
+#pantalla-pregunta.con-imagen .pregunta-cuerpo {
+  flex-direction: row;
+  gap: 2.4vw;
+}
+
+#pantalla-pregunta.con-imagen .pregunta-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+#pantalla-pregunta.con-imagen .pregunta-texto {
+  font-size: clamp(24px, 2.5vw, 46px);
+}
+
+#pantalla-pregunta.con-imagen .opciones {
+  flex: 1;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 1.8vh;
+}
+
+#pantalla-pregunta.con-imagen .opcion {
+  font-size: clamp(19px, 1.9vw, 35px);
+}
+
+/* X gigante / reloj gigante que tiembla (se muestra 2 s) */
+.feedback {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 52vmin;
+  height: 52vmin;
+  z-index: 60;
+  pointer-events: none;
+  filter: drop-shadow(10px 10px 0 var(--negro));
+  animation: temblar 0.3s linear infinite;
+}
+
+.feedback svg { width: 100%; height: 100%; }
+
+@keyframes temblar {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25%      { transform: translateX(-2vmin) rotate(-4deg); }
+  75%      { transform: translateX(2vmin) rotate(4deg); }
+}
+
+/* ===== 3. Resultado ===== */
+#pantalla-resultado {
+  justify-content: center;
+  align-items: center;
+  gap: 3.4vh;
+}
+
+.resultado-caja {
+  position: relative;
+  width: min(86vw, 1400px);
+  min-height: 44vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6vh;
+  padding: 4vh 5vw;
+  text-align: center;
+  background: var(--superficie);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+}
+
+.resultado-etiqueta {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-size: clamp(22px, 2.4vw, 44px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--negro);
+}
+
+.resultado-score {
+  margin: 1vh 0;
+  font-family: var(--fuente-display);
+  font-size: clamp(64px, 9.2vw, 180px);
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: clamp(2px, 0.28vw, 5px) var(--negro);
+  paint-order: stroke fill;
+  text-shadow: 0.6vh 0.6vh 0 var(--negro);
+}
+
+.resultado-mensaje {
+  margin: 1.2vh 0 0;
+  font-family: var(--fuente-display);
+  font-size: clamp(24px, 2.5vw, 48px);
+  font-weight: 900;
+  color: var(--negro);
+}
+
+.botones-resultado {
+  width: min(86vw, 1400px);
+  display: flex;
+  justify-content: center;
+  gap: 2.2vw;
+}
+
+.botones-resultado .btn {
+  flex: 1;
+  min-height: clamp(68px, 11vh, 120px);
+  padding: 1.6vh 1.6vw;
+  font-size: clamp(20px, 2.15vw, 40px);
+}
+
+/* Color de fondo de rayas y número de score según el resultado */
+#pantalla-resultado.res-malo               { --fondo-base: var(--rojo-vivo); }
+#pantalla-resultado.res-bueno              { --fondo-base: var(--verde-facil); }
+#pantalla-resultado.res-perfecto           { --fondo-base: var(--amarillo-fondo); }
+#pantalla-resultado.res-perfecto-imposible { --fondo-base: var(--morado-mockup); }
+
+#pantalla-resultado.res-malo .resultado-score               { color: var(--rojo-dificil); }
+#pantalla-resultado.res-bueno .resultado-score              { color: var(--verde-facil); }
+#pantalla-resultado.res-perfecto .resultado-score           { color: var(--amarillo-fondo); }
+#pantalla-resultado.res-perfecto-imposible .resultado-score { color: var(--morado-mockup); }
+
+/* Webcam: marco blanco + recuadro lila arriba a la derecha, con borde negro y sombra dura */
+.camara {
+  position: absolute;
+  top: -8vh;
+  right: -2.2vw;
+  width: clamp(220px, 20vw, 360px);
+  padding: 1.1vh;
+  background: var(--blanco);
+  border: var(--borde);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+  z-index: 6;
+}
+
+.camara-marco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 1vh;
+  background: var(--lila-cam);
+  border: 3px solid var(--negro);
+  border-radius: 0;
+}
+
+.camara-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--negro);
+  transform: scaleX(-1); /* efecto espejo */
+}
+
+.btn-camara {
+  width: 100%;
+  min-height: 0;
+  padding: 1.2vh 1vw;
+  font-size: clamp(15px, 1.35vw, 24px);
+  background: var(--blanco);
+  color: var(--negro);
+  border-width: clamp(3px, 0.35vmin, 5px);
+  box-shadow: 4px 4px 0 var(--negro);
+}
+
+/* En score malo la cámara va un poco ladeada, como en los mockups */
+#pantalla-resultado.res-malo .camara { transform: rotate(4deg); }
+
+/* Corona dorada en la esquina de la cámara, solo en perfecto */
+.corona {
+  position: absolute;
+  top: -6.2vh;
+  right: -2.4vw;
+  width: clamp(84px, 8.5vw, 150px);
+  transform: rotate(18deg);
+  z-index: 7;
+  pointer-events: none;
+  filter: drop-shadow(4px 4px 0 var(--negro));
+}
+
+.corona svg { display: block; width: 100%; height: auto; }
+
+/* Brillos dorados parpadeantes (solo score perfecto) */
+.brillos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.brillo {
+  position: absolute;
+  background: var(--dorado-claro);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  filter: drop-shadow(2px 2px 0 var(--negro));
+  animation: parpadear 1.6s ease-in-out infinite;
+}
+
+.brillo:nth-child(3n) { background: var(--blanco); }
+
+/* Fuego bajo morado difuminado (todas las pantallas del modo Imposible) */
+.fuego-morado {
+  display: none;
+  position: absolute;
+  left: -6vw;
+  right: -6vw;
+  bottom: -4vh;
+  height: 38vh;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(109, 40, 217, 0.56) 0%,
+    rgba(147, 51, 234, 0.30) 46%,
+    transparent 100%
+  );
+}
+
+[data-modo="imposible"] .fuego-morado {
+  display: block;
+}
+
+.fuego-morado::before,
+.fuego-morado::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom center;
+}
+
+.fuego-morado::before {
+  background:
+    radial-gradient(18% 85% at 10% 100%, rgba(124, 58, 237, 0.72), transparent 72%),
+    radial-gradient(20% 95% at 30% 100%, rgba(168, 85, 247, 0.65), transparent 74%),
+    radial-gradient(22% 90% at 52% 100%, rgba(192, 38, 211, 0.58), transparent 72%),
+    radial-gradient(19% 96% at 74% 100%, rgba(124, 58, 237, 0.70), transparent 74%),
+    radial-gradient(18% 82% at 92% 100%, rgba(168, 85, 247, 0.62), transparent 72%);
+  filter: blur(28px);
+  animation: fuego-ondular 3.6s ease-in-out infinite alternate;
+}
+
+.fuego-morado::after {
+  inset: 28% 0 0 0;
+  background:
+    radial-gradient(16% 90% at 18% 100%, rgba(217, 70, 239, 0.55), transparent 70%),
+    radial-gradient(18% 95% at 42% 100%, rgba(147, 51, 234, 0.65), transparent 72%),
+    radial-gradient(17% 88% at 64% 100%, rgba(217, 70, 239, 0.55), transparent 70%),
+    radial-gradient(16% 92% at 86% 100%, rgba(147, 51, 234, 0.62), transparent 72%);
+  filter: blur(18px);
+  animation: fuego-nucleo 2.8s ease-in-out infinite alternate;
+}
+
+/* Únicamente en score perfecto del modo Imposible: fuego más intenso y alto */
+#pantalla-resultado.res-perfecto-imposible .fuego-morado {
+  height: 70vh;
+  background: linear-gradient(
+    to top,
+    rgba(59, 7, 100, 0.94) 0%,
+    rgba(109, 40, 217, 0.76) 34%,
+    rgba(192, 38, 211, 0.36) 68%,
+    transparent 100%
+  );
+}
+
+#pantalla-resultado.res-perfecto-imposible .fuego-morado::before {
+  background:
+    radial-gradient(15% 96% at 6%  100%, rgba(88, 28, 135, 0.96), transparent 70%),
+    radial-gradient(17% 100% at 22% 100%, rgba(124, 58, 237, 0.94), transparent 72%),
+    radial-gradient(18% 98% at 39% 100%, rgba(192, 38, 211, 0.90), transparent 70%),
+    radial-gradient(19% 100% at 55% 100%, rgba(109, 40, 217, 0.96), transparent 72%),
+    radial-gradient(17% 98% at 72% 100%, rgba(192, 38, 211, 0.90), transparent 70%),
+    radial-gradient(16% 95% at 89% 100%, rgba(88, 28, 135, 0.96), transparent 70%);
+  filter: blur(24px);
+  animation: fuego-intenso 1.5s ease-in-out infinite alternate;
+}
+
+#pantalla-resultado.res-perfecto-imposible .fuego-morado::after {
+  inset: 26% 0 0 0;
+  background:
+    radial-gradient(14% 92% at 14% 100%, rgba(232, 121, 249, 0.85), transparent 66%),
+    radial-gradient(16% 96% at 34% 100%, rgba(240, 171, 252, 0.88), transparent 68%),
+    radial-gradient(17% 98% at 52% 100%, rgba(217, 70, 239, 0.90), transparent 68%),
+    radial-gradient(16% 94% at 70% 100%, rgba(240, 171, 252, 0.88), transparent 68%),
+    radial-gradient(14% 90% at 88% 100%, rgba(232, 121, 249, 0.85), transparent 66%),
+    linear-gradient(to top, rgba(250, 204, 21, 0.28) 0%, transparent 42%);
+  filter: blur(14px);
+  animation: fuego-nucleo-intenso 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes fuego-ondular {
+  0%   { transform: translateY(2vh) scaleX(0.98) scaleY(0.92); opacity: 0.85; }
+  50%  { transform: translateY(-1.5vh) scaleX(1.03) scaleY(1.05); opacity: 1; }
+  100% { transform: translateY(0.5vh) scaleX(0.99) scaleY(0.98); opacity: 0.9; }
+}
+
+@keyframes fuego-nucleo {
+  0%   { transform: translateX(-1vw) translateY(1vh) scaleY(0.94); opacity: 0.78; }
+  100% { transform: translateX(1vw) translateY(-1.2vh) scaleY(1.06); opacity: 0.96; }
+}
+
+@keyframes fuego-intenso {
+  0%   { transform: translateY(2.5vh) scaleX(0.97) scaleY(0.94); opacity: 0.9; }
+  50%  { transform: translateY(-3vh) scaleX(1.05) scaleY(1.10); opacity: 1; }
+  100% { transform: translateY(-0.5vh) scaleX(1.01) scaleY(1.04); opacity: 0.95; }
+}
+
+@keyframes fuego-nucleo-intenso {
+  0%   { transform: translateX(-1.6vw) translateY(1.5vh) scaleY(0.95); opacity: 0.85; }
+  100% { transform: translateX(1.6vw) translateY(-2.4vh) scaleY(1.12); opacity: 1; }
+}
+
+/* Confetti cayendo (solo score perfecto) */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9;
+}
+
+.confeti {
+  position: absolute;
+  top: -6vh;
+  border: 2px solid var(--negro);
+  box-shadow: 2px 2px 0 var(--negro);
+  opacity: 0;
+  animation: caer-confetti linear infinite;
+}
+
+@keyframes caer-confetti {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg);
+  }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--desvio-x, 0vw), 114vh, 0) rotate(var(--giro, 540deg)) rotateX(360deg);
+  }
+}
+
+@keyframes parpadear {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50%      { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+
+#pantalla-resultado.res-perfecto .resultado-caja,
+#pantalla-resultado.res-perfecto-imposible .resultado-caja {
+  animation: resplandor 1.6s ease-in-out infinite;
+}
+
+@keyframes resplandor {
+  0%, 100% { box-shadow: var(--sombra), 0 0 0 0 var(--dorado-claro); }
+  50%      { box-shadow: var(--sombra), 0 0 5vh 1.8vh var(--dorado-claro); }
+}
+
+/* ===== Capa de transición entre pantallas (2 s) ===== */
+#transicion {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  overflow: hidden;
+}
+
+#transicion.activa { pointer-events: auto; }
+
+#transicion.activa::after {
+  content: "QUIZ";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 2.2vh 4.2vw;
+  font-family: var(--fuente-display);
+  font-size: clamp(42px, 5.5vw, 108px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--negro);
+  background: var(--blanco);
+  border: var(--borde);
+  box-shadow: var(--sombra);
+  z-index: 2;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6) rotate(-4deg);
+  animation: sello-transicion 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.caja-transicion {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  margin-left: -1px;
+  padding-right: 2px;
+  animation-duration: 1.78s;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+  animation-fill-mode: forwards;
+}
+
+.caja-transicion:nth-child(odd) {
+  background-color: var(--negro);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--negro) 0 28px,
+    #1F2937 28px 56px
+  );
+  border-left: var(--borde);
+  border-right: var(--borde);
+  transform: translateY(-105%);
+  animation-name: compuerta-arriba;
+}
+
+.caja-transicion:nth-child(even) {
+  background-color: var(--amarillo-fondo);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--amarillo-fondo) 0 28px,
+    var(--naranja-dificil) 28px 56px
+  );
+  border-left: var(--borde);
+  border-right: var(--borde);
+  transform: translateY(105%);
+  animation-name: compuerta-abajo;
+}
+
+@keyframes compuerta-arriba {
+  0%   { transform: translateY(-105%); }
+  36%  { transform: translateY(0); }
+  64%  { transform: translateY(0); }
+  100% { transform: translateY(105%); }
+}
+
+@keyframes compuerta-abajo {
+  0%   { transform: translateY(105%); }
+  36%  { transform: translateY(0); }
+  64%  { transform: translateY(0); }
+  100% { transform: translateY(-105%); }
+}
+
+@keyframes sello-transicion {
+  0%, 22%   { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-8deg); }
+  34%, 64%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  78%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12) rotate(0deg); }
+}
+
+/* ===== Responsivo para ventanas o pantallas angostas ===== */
+@media (max-width: 900px) {
+  .inicio-pie {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 2vh;
+  }
+  .botones-inicio {
+    grid-column: 1;
+    flex-wrap: wrap;
+  }
+  .botones-inicio .btn { min-width: 68vw; }
+  .inicio-tiempo {
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  #pantalla-pregunta.con-imagen .pregunta-cuerpo { flex-direction: column; }
+  .opciones { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+
+  .resultado-caja {
+    margin-top: 10vh;
+    padding: 5vh 4vw 3vh;
+  }
+  .camara {
+    width: clamp(160px, 42vw, 240px);
+    top: -10vh;
+    right: 2vw;
+  }
+  .botones-resultado { flex-direction: column; }
+}
+
+/* ===== Respetar preferencia de movimiento reducido ===== */
+@media (prefers-reduced-motion: reduce) {
+  .fondo-rayas::before,
+  #pantalla-pregunta.fondo-blanco::before,
+  .fuego-morado::before,
+  .fuego-morado::after,
+  .titulo-gigante,
+  .feedback,
+  .brillo,
+  .confeti,
+  #pantalla-resultado.res-perfecto .resultado-caja,
+  #pantalla-resultado.res-perfecto-imposible .resultado-caja {
+    animation: none;
+  }
+}
